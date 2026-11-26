@@ -1,0 +1,35 @@
+#include "build-info.h"
+
+#include <cstdio>
+#include <string>
+
+int OSMIUM_BUILD_NUMBER = @OSMIUM_BUILD_NUMBER@;
+char const * OSMIUM_COMMIT = "@OSMIUM_BUILD_COMMIT@";
+char const * OSMIUM_COMPILER = "@BUILD_COMPILER@";
+char const * OSMIUM_BUILD_TARGET = "@BUILD_TARGET@";
+
+int osmium_build_number(void) {
+    return OSMIUM_BUILD_NUMBER;
+}
+
+const char * osmium_commit(void) {
+    return OSMIUM_COMMIT;
+}
+
+const char * osmium_compiler(void) {
+    return OSMIUM_COMPILER;
+}
+
+const char * osmium_build_target(void) {
+    return OSMIUM_BUILD_TARGET;
+}
+
+const char * osmium_build_info(void) {
+    static std::string s = "b" + std::to_string(OSMIUM_BUILD_NUMBER) + "-" + OSMIUM_COMMIT;
+    return s.c_str();
+}
+
+void osmium_print_build_info(const char * osmium_version, FILE * stream) {
+    fprintf(stream, "version: %s (build %d, commit %s)\n", osmium_version, osmium_build_number(), osmium_commit());
+    fprintf(stream, "built with %s for %s\n", osmium_compiler(), osmium_build_target());
+}

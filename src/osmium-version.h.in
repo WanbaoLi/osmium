@@ -1,0 +1,4 @@
+#pragma once
+
+#define OSMIUM_VERSION "@OSMIUM_VERSION@"
+#define OSMIUM_COMMIT  "@OSMIUM_BUILD_COMMIT@"

@@ -1,0 +1,32 @@
+set(OSMIUM_VERSION      @OSMIUM_VERSION@)
+set(OSMIUM_BUILD_COMMIT @OSMIUM_BUILD_COMMIT@)
+set(OSMIUM_BUILD_NUMBER @OSMIUM_BUILD_NUMBER@)
+set(OSMIUM_SHARED_LIB   @BUILD_SHARED_LIBS@)
+
+@PACKAGE_INIT@
+
+set_and_check(OSMIUM_INCLUDE_DIR "@PACKAGE_LLAMA_INCLUDE_INSTALL_DIR@")
+set_and_check(OSMIUM_LIB_DIR     "@PACKAGE_LLAMA_LIB_INSTALL_DIR@")
+set(OSMIUM_BIN_DIR "@PACKAGE_LLAMA_BIN_INSTALL_DIR@")
+
+find_package(ggml REQUIRED HINTS ${OSMIUM_LIB_DIR}/cmake)
+
+find_library(osmium_LIBRARY llama
+    REQUIRED
+    HINTS ${OSMIUM_LIB_DIR}
+    NO_CMAKE_FIND_ROOT_PATH
+)
+
+if(NOT TARGET llama)
+    add_library(osmium UNKNOWN IMPORTED)
+    set_target_properties(osmium
+        PROPERTIES
+            INTERFACE_INCLUDE_DIRECTORIES "${OSMIUM_INCLUDE_DIR}"
+            INTERFACE_LINK_LIBRARIES "ggml::ggml;ggml::ggml-base;"
+            IMPORTED_LINK_INTERFACE_LANGUAGES "CXX"
+            IMPORTED_LOCATION "${osmium_LIBRARY}"
+            INTERFACE_COMPILE_FEATURES c_std_90
+            POSITION_INDEPENDENT_CODE ON)
+endif()
+
+check_required_components(Llama)
